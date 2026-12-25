@@ -1,1 +1,26 @@
+name: build
+on: [push, workflow_dispatch]
 
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Unpack project ZIP (if uploaded as a ZIP)
+        run: |
+          if [ -f XYRO-CLIENT.zip ]; then unzip -o XYRO-CLIENT.zip; fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build
+        run: bash ./gradlew build --stacktrace
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: XYRO-CLIENT
+          path: build/libs/*.jar
+          if-no-files-found: error
